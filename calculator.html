@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cute Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #FFF7C2 0%, #FFE566 50%, #FFD93D 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .scene {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Antenna */
+    .antenna-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: bounce 1.4s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    .antenna-stick {
+      width: 6px;
+      height: 36px;
+      background: #FFB700;
+      border-radius: 3px;
+    }
+
+    .antenna-ball {
+      width: 18px;
+      height: 18px;
+      background: #FF6B6B;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      margin-bottom: 2px;
+    }
+
+    /* Body */
+    .calc-body {
+      background: #FFF7C2;
+      border-radius: 36px;
+      padding: 24px 22px 28px;
+      width: 320px;
+      box-shadow:
+        0 10px 0 #FFB700,
+        0 14px 30px rgba(255,180,0,0.35),
+        inset 0 2px 4px rgba(255,255,255,0.8);
+      border: 3px solid #FFD93D;
+      position: relative;
+    }
+
+    /* Face */
+    .face {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+
+    .eyes {
+      display: flex;
+      gap: 14px;
+    }
+
+    .eye {
+      width: 14px;
+      height: 14px;
+      background: #4A3728;
+      border-radius: 50%;
+      position: relative;
+      animation: blink 3.5s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 90%, 100% { transform: scaleY(1); }
+      95%           { transform: scaleY(0.1); }
+    }
+
+    .eye::after {
+      content: '';
+      position: absolute;
+      top: 2px; right: 2px;
+      width: 4px; height: 4px;
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    .cheeks {
+      display: flex;
+      gap: 60px;
+      position: absolute;
+      top: 87px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .cheek {
+      width: 20px;
+      height: 12px;
+      background: #FFB3B3;
+      border-radius: 50%;
+      opacity: 0.7;
+    }
+
+    .mouth {
+      width: 28px;
+      height: 14px;
+      border: 3px solid #4A3728;
+      border-top: none;
+      border-radius: 0 0 28px 28px;
+      margin-top: 6px;
+    }
+
+    /* Display */
+    .display {
+      background: #FFFDE7;
+      border-radius: 18px;
+      border: 2.5px solid #FFD93D;
+      box-shadow: inset 0 3px 8px rgba(255,200,0,0.2);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      min-height: 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .display-expr {
+      font-size: 13px;
+      color: #B8A000;
+      min-height: 18px;
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .display-main {
+      font-size: 34px;
+      font-weight: 800;
+      color: #4A3728;
+      word-break: break-all;
+      text-align: right;
+      line-height: 1.1;
+    }
+
+    /* Buttons grid */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      font-family: 'Nunito', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      border-radius: 14px;
+      height: 56px;
+      transition: transform 0.08s, box-shadow 0.08s;
+      outline: none;
+      user-select: none;
+    }
+
+    /* Number buttons */
+    .btn-num {
+      background: #FFFDE7;
+      color: #4A3728;
+      box-shadow: 0 5px 0 #E0CC00, 0 6px 12px rgba(0,0,0,0.1);
+      border: 2px solid #FFE566;
+    }
+
+    .btn-num:hover  { background: #FFF9A0; }
+    .btn-num:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #E0CC00, 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    /* Operator buttons */
+    .btn-op {
+      background: #FFE566;
+      color: #7A5C00;
+      box-shadow: 0 5px 0 #C9A800, 0 6px 12px rgba(0,0,0,0.12);
+      border: 2px solid #FFD93D;
+    }
+
+    .btn-op:hover  { background: #FFD93D; }
+    .btn-op:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #C9A800, 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    /* AC button */
+    .btn-ac {
+      background: #FF6B6B;
+      color: #fff;
+      box-shadow: 0 5px 0 #C94040, 0 6px 12px rgba(0,0,0,0.15);
+      border: 2px solid #FF4F4F;
+    }
+
+    .btn-ac:hover  { background: #FF5252; }
+    .btn-ac:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #C94040, 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    /* Equals button */
+    .btn-eq {
+      background: #A8E6A3;
+      color: #1B5E20;
+      box-shadow: 0 5px 0 #5CA857, 0 6px 12px rgba(0,0,0,0.12);
+      border: 2px solid #7CCD77;
+    }
+
+    .btn-eq:hover  { background: #90D98B; }
+    .btn-eq:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #5CA857, 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    /* Zero spans 2 cols */
+    .btn-zero { grid-column: span 2; }
+
+    /* Error shake */
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%     { transform: translateX(-6px); }
+      40%     { transform: translateX(6px); }
+      60%     { transform: translateX(-4px); }
+      80%     { transform: translateX(4px); }
+    }
+
+    .shake { animation: shake 0.4s ease; }
+  </style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="antenna-wrap">
+    <div class="antenna-ball"></div>
+    <div class="antenna-stick"></div>
+  </div>
+
+  <div class="calc-body">
+    <!-- Face decoration -->
+    <div class="face">
+      <div class="eyes">
+        <div class="eye"></div>
+        <div class="eye"></div>
+      </div>
+      <div class="mouth"></div>
+    </div>
+    <div class="cheeks">
+      <div class="cheek"></div>
+      <div class="cheek"></div>
+    </div>
+
+    <!-- Display -->
+    <div class="display" id="display">
+      <div class="display-expr" id="expr"></div>
+      <div class="display-main" id="main">0</div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="buttons">
+      <button class="btn-ac"  onclick="pressAC()">AC</button>
+      <button class="btn-op"  onclick="pressPlusMinus()">+/-</button>
+      <button class="btn-op"  onclick="pressOp('%')">%</button>
+      <button class="btn-op"  onclick="pressOp('/')">÷</button>
+
+      <button class="btn-num" onclick="pressNum('7')">7</button>
+      <button class="btn-num" onclick="pressNum('8')">8</button>
+      <button class="btn-num" onclick="pressNum('9')">9</button>
+      <button class="btn-op"  onclick="pressOp('*')">×</button>
+
+      <button class="btn-num" onclick="pressNum('4')">4</button>
+      <button class="btn-num" onclick="pressNum('5')">5</button>
+      <button class="btn-num" onclick="pressNum('6')">6</button>
+      <button class="btn-op"  onclick="pressOp('-')">−</button>
+
+      <button class="btn-num" onclick="pressNum('1')">1</button>
+      <button class="btn-num" onclick="pressNum('2')">2</button>
+      <button class="btn-num" onclick="pressNum('3')">3</button>
+      <button class="btn-op"  onclick="pressOp('+')">+</button>
+
+      <button class="btn-num btn-zero" onclick="pressNum('0')">0</button>
+      <button class="btn-num" onclick="pressDot()">.</button>
+      <button class="btn-eq"  onclick="pressEqual()">=</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentVal = '0';
+  let expression = '';
+  let justEvaled = false;
+
+  const mainEl = document.getElementById('main');
+  const exprEl = document.getElementById('expr');
+  const display = document.getElementById('display');
+
+  function updateDisplay() {
+    mainEl.textContent = currentVal;
+    exprEl.textContent = expression;
+  }
+
+  function pressNum(n) {
+    if (justEvaled) { currentVal = n; expression = ''; justEvaled = false; }
+    else currentVal = (currentVal === '0' || currentVal === 'Error') ? n : currentVal + n;
+    updateDisplay();
+  }
+
+  function pressDot() {
+    if (justEvaled) { currentVal = '0.'; expression = ''; justEvaled = false; }
+    else if (!currentVal.includes('.')) currentVal += '.';
+    updateDisplay();
+  }
+
+  function pressOp(op) {
+    justEvaled = false;
+    // Replace last operator if expression ends with one
+    if (expression && /[+\-*/%]$/.test(expression)) {
+      expression = expression.slice(0, -1) + op;
+    } else {
+      expression += currentVal + op;
+      currentVal = '0';
+    }
+    updateDisplay();
+  }
+
+  function pressAC() {
+    currentVal = '0';
+    expression = '';
+    justEvaled = false;
+    updateDisplay();
+  }
+
+  function pressPlusMinus() {
+    if (currentVal !== '0' && currentVal !== 'Error') {
+      currentVal = currentVal.startsWith('-') ? currentVal.slice(1) : '-' + currentVal;
+      updateDisplay();
+    }
+  }
+
+  function pressEqual() {
+    if (!expression && currentVal !== '0') return;
+    const full = expression + currentVal;
+    exprEl.textContent = full + ' =';
+    try {
+      // Replace display symbols with JS operators
+      const safe = full.replace(/×/g,'*').replace(/÷/g,'/');
+      // Check division by zero
+      if (/\/\s*0(?![.\d])/.test(safe)) throw new Error('ZeroDivisionError');
+      let result = Function('"use strict"; return (' + safe + ')')();
+      // Handle floating point display
+      if (!isFinite(result)) throw new Error('ZeroDivisionError');
+      result = parseFloat(result.toPrecision(12));
+      currentVal = String(result);
+    } catch(e) {
+      currentVal = e.message === 'ZeroDivisionError' ? 'Error: ÷0' : 'Error';
+      display.classList.add('shake');
+      setTimeout(() => display.classList.remove('shake'), 400);
+    }
+    expression = '';
+    justEvaled = true;
+    mainEl.textContent = currentVal;
+  }
+
+  // Keyboard support
+  document.addEventListener('keydown', e => {
+    if (e.key >= '0' && e.key <= '9') pressNum(e.key);
+    else if (e.key === '.') pressDot();
+    else if (['+','-','*','/','%'].includes(e.key)) pressOp(e.key);
+    else if (e.key === 'Enter' || e.key === '=') pressEqual();
+    else if (e.key === 'Escape') pressAC();
+    else if (e.key === 'Backspace') {
+      if (currentVal.length > 1) currentVal = currentVal.slice(0,-1);
+      else currentVal = '0';
+      updateDisplay();
+    }
+  });
+</script>
+</body>
+</html>
